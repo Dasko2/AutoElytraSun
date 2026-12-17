@@ -5,10 +5,6 @@ permissions:
 jobs:
   build:
     runs-on: ubuntu-latest
-    strategy:
-      fail-fast: false
-      matrix:
-        channel: [nightly]
     steps:
       - uses: actions/checkout@v4
       - name: Install cargo-sunrise-mod
@@ -21,23 +17,10 @@ jobs:
           grep " $tool\$" SHA256SUMS | sha256sum -c -
           tar -xJf "$tool"
           install -m755 cargo-sunrise-mod "$HOME/.cargo/bin/"
-      - name: Pin the latest ${{ matrix.channel }} build
-        run: |
-          if [ "${{ matrix.channel }}" = dev ]; then
-            build=$(git ls-remote --tags https://github.com/sunrise-org/sunrise 'refs/tags/dev-*' | sort -k2 | tail -n1 | cut -f1)
-            test -n "$build"
-            cp src/compat_dev.rs src/compat.rs
-          else
-            build=nightly
-          fi
-          cargo sunrise-mod pin "$build"
-          grep '^sunrise' sunrise-mod.toml
       - run: cargo sunrise-mod check
       - run: cargo sunrise-mod build
-      - name: Full build log
-        if: failure()
-        run: cat "$HOME"/.cache/sunrise-mod/work/*/build.log || true
+      - run: cargo sunrise-mod check --release v1.0.0
       - uses: actions/upload-artifact@v4
         with:
-          name: auto_elytra-${{ matrix.channel }}
+          name: auto_elytra
           path: target/sunrise-mod/auto_elytra.smod

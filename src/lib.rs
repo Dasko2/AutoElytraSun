@@ -4,7 +4,6 @@ mod compat;
 
 use std::sync::Mutex;
 
-use mod_api::prelude::*;
 use mod_api::{
     self, ClientHost, 
     Component, EffectKey, HostSide, Hooks,

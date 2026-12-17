@@ -4,7 +4,9 @@ version = "1.0.0"
 description = "Double jump to equip your elytra, chestplate back on landing. Port of Auto Elytra by Anti-Vision (MIT)."
 authors = ["Anti-Vision", "Dasko2"]
 side = "client"
+license = "MIT"
+homepage = "https://github.com/Dasko2/AutoElytraSun"
 
 [native]
 game = "26.3"
-sunrise = "94256510f74e6843754e0a93fd9e4da7e45b1056"
+sunrise = "814d486a73389a36d02a4e5b1e04e43edd13a439"
