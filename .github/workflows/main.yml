@@ -1,12 +1,22 @@
 name: Build
-on: [push, workflow_dispatch]
+
+on:
+  push:
+    branches:
+      - main
+  workflow_dispatch:
+  release:
+    types: [published]
+
 permissions:
-  contents: read
+  contents: write
+
 jobs:
   build:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+
       - name: Install cargo-sunrise-mod
         run: |
           base=https://github.com/sunrise-org/sunrise/releases/download/mod-tool
@@ -17,10 +27,19 @@ jobs:
           grep " $tool\$" SHA256SUMS | sha256sum -c -
           tar -xJf "$tool"
           install -m755 cargo-sunrise-mod "$HOME/.cargo/bin/"
+
       - run: cargo sunrise-mod check
       - run: cargo sunrise-mod build
       - run: cargo sunrise-mod check --release v1.0.0
+
       - uses: actions/upload-artifact@v4
         with:
           name: auto_elytra
           path: target/sunrise-mod/auto_elytra.smod
+
+      - name: Upload .smod to GitHub Release
+        if: github.event_name == 'release'
+        uses: softprops/action-gh-release@v2
+        with:
+          files: target/sunrise-mod/auto_elytra.smod
+          fail_on_unmatched_files: true
